@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rust Electricity Wiki</title>
+  
+  <!-- CDN de FontAwesome para iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* --- DISEÑO MINIMALISTA Y OSCURO --- */
+    :root {
+      --bg-color: #121314;
+      --panel-bg: #1a1c1e;
+      --card-bg: #222528;
+      --accent-color: #cd412b;
+      --text-main: #e1e3e5;
+      --text-muted: #8b9095;
+      --border-color: #2d3135;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .search-container {
+      margin-bottom: 24px;
+    }
+
+    .search-container input {
+      width: 100%;
+      padding: 12px 16px;
+      background-color: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-container input:focus {
+      border-color: var(--accent-color);
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      min-height: 450px;
+      margin-bottom: 32px;
+    }
+
+    .sidebar {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px;
+      height: fit-content;
+    }
+
+    .sidebar h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    #categoryList h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-color);
+      margin: 16px 0 8px 0;
+    }
+
+    #categoryList ul {
+      list-style: none;
+    }
+
+    #categoryList li {
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    #categoryList li:hover {
+      background-color: var(--card-bg);
+      color: #fff;
+    }
+
+    .detail-panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 32px;
+    }
+
+    .placeholder-message {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 300px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: rgba(205, 65, 43, 0.15);
+      color: var(--accent-color);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 8px 0 20px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .stat-card {
+      background-color: var(--card-bg);
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .detail-panel h3 {
+      font-size: 1rem;
+      margin: 20px 0 8px 0;
+      color: #fff;
+    }
+
+    .detail-panel p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .connections-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .connections-block h4 {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .connections-block ul {
+      list-style: none;
+    }
+
+    .connections-block li {
+      font-size: 0.88rem;
+      padding: 4px 0;
+    }
+
+    /* --- ESTILOS DE LA CALCULADORA --- */
+    .calculator-section {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .calculator-section h2 {
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .calc-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .calc-controls select {
+      flex: 1;
+      padding: 10px 14px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .calc-controls button {
+      padding: 10px 20px;
+      background-color: var(--accent-color);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .calc-controls button:hover {
+      opacity: 0.9;
+    }
+
+    .calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    .calc-table th, .calc-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .calc-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    .calc-table input[type="number"] {
+      width: 60px;
+      padding: 6px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .calc-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+    }
+
+    .total-power {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--accent-color);
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--accent-color);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-export {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-export:hover {
+      background-color: var(--border-color);
+      color: #fff;
+    }
+
+    @media (max-width: 800px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+      .calc-controls {
+        flex-direction: column;
+      }
+      .calc-summary {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><i class="fa-solid fa-bolt" style="color: var(--accent-color);"></i> Rust Electricity Wiki</h1>
+    <p>Guía de componentes, consumo y conexiones eléctricas</p>
+  </header>
+
+  <div class="search-container">
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="Buscar componente (ej: Panel Solar, Batería, Switch)..." 
+      onkeyup="filterComponents()"
+    >
+  </div>
+
+  <main class="main-layout">
+    <aside class="sidebar">
+      <h2>Componentes</h2>
+      <div id="categoryList"></div>
+    </aside>
+
+    <section class="detail-panel" id="detailPanel">
+      <div class="placeholder-message">
+        <i class="fa-solid fa-hand-pointer" style="font-size: 40px; color: var(--text-muted); margin-bottom: 15px;"></i>
+        <p>Selecciona un componente para ver su información.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- CALCULADORA DE CONSUMO -->
+  <section class="calculator-section">
+    <h2><i class="fa-solid fa-calculator" style="color: var(--accent-color);"></i> Calculadora de Consumo de Circuito</h2>
+    
+    <div class="calc-controls">
+      <select id="calcSelectComponent">
+        <!-- Se llena automáticamente con JavaScript -->
+      </select>
+      <button onclick="addCalcItem()"><i class="fa-solid fa-plus"></i> Añadir al circuito</button>
+    </div>
+
+    <table class="calc-table">
+      <thead>
+        <tr>
+          <th>Componente</th>
+          <th>Consumo Unitario</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="calcTableBody">
+        <!-- Filas dinámicas -->
+      </tbody>
+    </table>
+
+    <div class="calc-summary">
+      <div>
+        <span style="color: var(--text-muted);">Batería sugerida: </span>
+        <strong id="recommendedBattery" style="color: #fff;">Ninguna (0 rW)</strong>
+      </div>
+      <div>
+        <span>Consumo Total: </span>
+        <span class="total-power" id="totalPowerText">0 rW</span>
+      </div>
+    </div>
+
+    <!-- BOTONES DE EXPORTAR -->
+    <div style="display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end;">
+      <button class="btn-export" onclick="copyCircuitText()">
+        <i class="fa-solid fa-copy"></i> Copiar Lista
+      </button>
+      <button class="btn-export" onclick="downloadCircuitTXT()">
+        <i class="fa-solid fa-file-arrow-down"></i> Descargar .TXT
+      </button>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
